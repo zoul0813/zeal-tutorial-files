@@ -1,0 +1,6 @@
+    else if Command = 'inspect' then
+    begin
+      if Room = 3 then
+        WriteLn('A label reads: DO NOT SWITCH OFF.')
+      else WriteLn('Nothing here needs a closer look.')
+    end
