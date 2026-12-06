@@ -1,10 +1,11 @@
 # Beacon Defender
 
-Move up and down with **W** and **S**, and fire with **Space**. You can have
-three shots in flight. Enemies cross one at a time on three straight lanes.
-Score three hits to win. Each enemy that gets through costs a shield.
-Purple diamonds at the upper left show hits. Ships at the upper right
-show shields. **R** starts or replays a round and **Q** returns to ZShell.
+Press **W** or **S** to switch lanes and tap **Space** to fire. A brief
+cooldown spaces out your shots, and up to four can be in flight. Two
+enemies make staggered straight passes and speed up as you score. Five
+hits win. Each enemy that gets through costs a shield. Purple diamonds at
+the upper left show hits, and ships at the upper right show shields.
+**R** starts or replays a round and **Q** returns to ZShell.
 
 The game logic uses Zeal Pascal's Turbo Pascal 3 dialect. The supplied
 `VIDEO.INC` handles the video board and keeps the game within the pinned
@@ -17,7 +18,7 @@ HostFS, then run `H:/shooter/shooter.bin` from ZShell. The binary was built
 with the December 4 community image's Zeal Pascal compiler at revision
 `2b4356c7326b6a727e10813a796aaa45bd5f643d`.
 
-SHA-256 `fd7a111ba3ca9e22aac221502969bf879e075e094282ee155fd26d60ce3781e7`
+SHA-256 `7a614d7d51dd337863f6e6a6d84607be716d8b53646064894257c18b53659c67`
 
 ## Build in Zeal Native
 
@@ -61,6 +62,7 @@ credited in [ZVB-NOTICE.md](ZVB-NOTICE.md).
 ## Verification
 
 Built with the pinned community image's Pascal compiler in `zeal-headless`.
-A playthrough verified concurrent shots, movement between lanes, shield
-loss, a three-hit win after a missed pass, a full loss, a clean replay, and
-return to ZShell from an active round.
+A playthrough verified concurrent shots, two overlapping enemy passes,
+a five-hit win, a shield-loss defeat, replay, and return to ZShell.
+In the headless timing check, a straight-on opening shot registered a hit
+after about 0.28 emulated seconds, down from 0.96 in the previous build.

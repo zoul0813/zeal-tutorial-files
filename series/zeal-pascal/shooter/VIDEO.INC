@@ -1,4 +1,4 @@
-var SpriteBytes: array[0..87] of Byte;
+var SpriteBytes: array[0..127] of Byte;
     SavedPalette: array[0..511] of Byte;
     SavedScroll: array[0..7] of Byte;
     SavedMode, SavedScreen, SavedDevice: Byte;
