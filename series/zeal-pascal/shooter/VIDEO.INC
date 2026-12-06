@@ -1,4 +1,4 @@
-var SpriteBytes: array[0..47] of Byte;
+var SpriteBytes: array[0..87] of Byte;
     SavedPalette: array[0..511] of Byte;
     SavedScroll: array[0..7] of Byte;
     SavedMode, SavedScreen, SavedDevice: Byte;
@@ -45,7 +45,7 @@ begin
   VRAMTransfer($40, $0E00, ShooterPalette, SizeOf(ShooterPalette), 0, 0);
   VRAMTransfer($44, 0, SpriteBytes, 128, 0, 2);
   VRAMTransfer($44, 128, ShooterTiles, SizeOf(ShooterTiles), 0, 0);
-  for I := 0 to 47 do SpriteBytes[I] := 0
+  for I := 0 to SizeOf(SpriteBytes) - 1 do SpriteBytes[I] := 0
 end;
 
 procedure RestoreVideo;

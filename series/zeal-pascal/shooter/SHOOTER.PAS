@@ -4,14 +4,15 @@ const ScreenWidth = 320;
       SpriteBias = 16; { hardware coordinate offset }
       ShipX = 24;
       ShipStartY = 112;
-      ShipStep = 8;
+      ShipStep = 16;
       TopEdge = 24;
       BottomEdge = 224;
       EnemyStartX = 304;
-      EnemyY = ShipStartY;
-      EnemySpeed = 1;
-      ShotSpeed = 4;
+      EnemySpeed = 2;
+      ShotSpeed = 12; { Combined speed stays below the 18-pixel hit window. }
+      LastShot = 2;
       HitsToWin = 3;
+      StartingShields = 3;
 
       ShipTile = 1;
       EnemyTile = 2;
@@ -21,18 +22,23 @@ const ScreenWidth = 320;
 
       ShipSlot = 0;
       EnemySlot = 1;
-      ShotSlot = 2;
-      FirstMarker = 3;
+      FirstShot = 2;
+      FirstMarker = 5;
+      FirstShield = 8;
 
       Playing = 0;
       Won = 1;
       Lost = 2;
 
+      LaneOrder: array[0..5] of Byte = (112, 64, 160, 112, 160, 64);
+
 {$I H:/shooter/ART.INC}
 
-var ShipY, EnemyX, ShotX, ShotY: Integer;
-    Hits, State: Byte;
-    ShotActive, Quit: Boolean;
+var ShipY, EnemyX, EnemyY: Integer;
+    ShotX, ShotY: array[0..LastShot] of Integer;
+    ShotActive: array[0..LastShot] of Boolean;
+    Hits, Shields, NextLane, State: Byte;
+    Quit: Boolean;
     Key: Char;
 
 {$I H:/shooter/VIDEO.INC}
@@ -42,21 +48,49 @@ var I: Byte;
 begin
   PlaceSprite(ShipSlot, ShipTile, ShipX, ShipY);
   PlaceSprite(EnemySlot, EnemyTile, EnemyX, EnemyY);
-  if ShotActive then PlaceSprite(ShotSlot, ShotTile, ShotX, ShotY)
-  else HideSprite(ShotSlot);
+  for I := 0 to LastShot do
+    if ShotActive[I] then PlaceSprite(FirstShot + I, ShotTile, ShotX[I], ShotY[I])
+    else HideSprite(FirstShot + I);
   for I := 0 to HitsToWin - 1 do
     if I < Hits then PlaceSprite(FirstMarker + I, MarkerOnTile, 8 + I * 18, 4)
     else PlaceSprite(FirstMarker + I, MarkerOffTile, 8 + I * 18, 4);
+  for I := 0 to StartingShields - 1 do
+    if I < Shields then PlaceSprite(FirstShield + I, ShipTile, 258 + I * 18, 4)
+    else HideSprite(FirstShield + I);
   RenderSprites
 end;
 
+procedure StartEnemy;
+begin
+  EnemyX := EnemyStartX;
+  EnemyY := LaneOrder[NextLane];
+  NextLane := (NextLane + 1) mod 6
+end;
+
 procedure ResetRound;
+var I: Byte;
 begin
   ShipY := ShipStartY;
-  EnemyX := EnemyStartX;
-  ShotActive := False;
+  NextLane := 0;
+  StartEnemy;
+  for I := 0 to LastShot do ShotActive[I] := False;
   Hits := 0;
+  Shields := StartingShields;
   State := Playing
+end;
+
+procedure Fire;
+var I: Byte;
+begin
+  for I := 0 to LastShot do
+    if not ShotActive[I] then
+    begin
+      { Shot pixels begin five pixels into the tile. }
+      ShotX[I] := ShipX + 9;
+      ShotY[I] := ShipY;
+      ShotActive[I] := True;
+      Exit
+    end
 end;
 
 procedure PollInput;
@@ -64,38 +98,45 @@ begin
   if KeyPressed then
   begin
     Read(Kbd, Key);
-    if (Key = 'w') and (ShipY > TopEdge) then ShipY := ShipY - ShipStep;
-    if (Key = 's') and (ShipY < BottomEdge) then ShipY := ShipY + ShipStep;
-    if (Key = ' ') and not ShotActive then
-    begin
-      { Shot pixels begin five pixels into the tile. }
-      ShotX := ShipX + 9;
-      ShotY := ShipY;
-      ShotActive := True
-    end;
+    if (Key = 'w') and (ShipY - ShipStep >= TopEdge) then ShipY := ShipY - ShipStep;
+    if (Key = 's') and (ShipY + ShipStep <= BottomEdge) then ShipY := ShipY + ShipStep;
+    if Key = ' ' then Fire;
     if Key = 'q' then Quit := True
   end
 end;
 
 procedure UpdateRound;
+var I: Byte;
+    EnemyHit: Boolean;
 begin
   EnemyX := EnemyX - EnemySpeed;
-  if ShotActive then
-  begin
-    ShotX := ShotX + ShotSpeed;
-    if ShotX + 5 >= ScreenWidth then ShotActive := False
-    else if (ShotX + 5 <= EnemyX + 13)
-        and (ShotX + 10 >= EnemyX + 1)
-        and (ShotY + 7 <= EnemyY + 13)
-        and (ShotY + 8 >= EnemyY + 2) then
+  EnemyHit := False;
+  for I := 0 to LastShot do
+    if ShotActive[I] then
     begin
-      ShotActive := False;
-      Hits := Hits + 1;
-      EnemyX := EnemyStartX;
-      if Hits = HitsToWin then State := Won
-    end
+      ShotX[I] := ShotX[I] + ShotSpeed;
+      if (ShotX[I] + 5 <= EnemyX + 13)
+          and (ShotX[I] + 10 >= EnemyX + 1)
+          and (ShotY[I] + 7 <= EnemyY + 13)
+          and (ShotY[I] + 8 >= EnemyY + 2) then
+      begin
+        ShotActive[I] := False;
+        EnemyHit := True
+      end
+      else if ShotX[I] + 5 >= ScreenWidth then ShotActive[I] := False
+    end;
+  if EnemyHit then
+  begin
+    Hits := Hits + 1;
+    if Hits = HitsToWin then State := Won
+    else StartEnemy
+  end
+  else if EnemyX <= ShipX then
+  begin
+    Shields := Shields - 1;
+    if Shields = 0 then State := Lost
+    else StartEnemy
   end;
-  if EnemyX <= ShipX then State := Lost
 end;
 
 procedure RunRound;
@@ -128,7 +169,8 @@ end;
 begin
   WriteLn(Con, 'Beacon Defender');
   WriteLn(Con, 'W/S move. Space fires. Q quits.');
-  WriteLn(Con, 'Stop three enemies. Do not let one through.');
+  WriteLn(Con, 'Three hits win. Each enemy that gets through costs a shield.');
+  WriteLn(Con, 'Hits are on the left. Shields are on the right.');
   WriteLn(Con, 'Press R to start or Q to quit.');
   repeat Read(Kbd, Key) until (Key = 'r') or (Key = 'q');
   Quit := Key = 'q';
@@ -138,7 +180,7 @@ begin
     if not Quit then
     begin
       if State = Won then WriteLn(Con, 'You won!')
-      else WriteLn(Con, 'An enemy got through.');
+      else WriteLn(Con, 'All shields lost.');
       WriteLn(Con, 'Hits: ', Hits, '. R restarts. Q quits.');
       repeat Read(Kbd, Key) until (Key = 'r') or (Key = 'q');
       Quit := Key = 'q'

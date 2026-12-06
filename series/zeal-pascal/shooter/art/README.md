@@ -1,8 +1,8 @@
 # Shooter sprite source
 
 Opus drew these five original 16×16 tiles for the graphical shooter.
-`sprites.json` holds the palette and editable pixel rows. The indexed PNGs
-use the same indices, with index 0 transparent. The two markers share one
+`sprites.json` holds the palette and editable pixel rows. The indexed GIFs
+share a fixed 16-entry palette and use index 0 for transparency. The two markers share one
 silhouette. The playfield colors are reserved palette entries.
 
 | Index | Color | Use |
@@ -20,4 +20,5 @@ silhouette. The playfield colors are reserved palette entries.
 | A | `#ffb347` | Enemy highlight |
 | B | `#fff0a0` | Enemy eye |
 
-The game loads the packed palette and tiles from [ART.INC](../ART.INC).
+Use the GIFs as inputs to the Zeal GIF-to-ZTS toolchain. The game loads the
+packed palette and tiles from [`ART.INC`](../ART.INC).
