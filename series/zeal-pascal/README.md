@@ -53,7 +53,13 @@ Keep `book/graphics/VIDEO.INC` next to the graphics starter and
 the original locations on H. To back up your own work, copy the files out of
 `hostfs/work` on your computer.
 
-The supplied lesson files are byte-for-byte copies from the
+In *The Silent Lab*, `H:/book/lab/INSPECT.TXT` contains just the new
+`inspect` branch. Inserting it from the editor with **Ctrl-K**, release,
+then **R** lets you work through the command without retyping its whole
+branch. Put the cursor at the beginning of the unknown-command check
+before inserting it.
+
+The other lesson files are byte-for-byte copies from the
 [pinned book sources](https://github.com/zoul0813/zeal-pascal/tree/2b4356c7326b6a727e10813a796aaa45bd5f643d/book/static/code).
 
 | Episode | Lesson files | Video |
