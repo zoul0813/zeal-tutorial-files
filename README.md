@@ -8,6 +8,7 @@ to find the files and videos for each episode.
 - [Zeal Forth](series/zeal-forth/README.md)
 - [Zeal BBC BASIC](series/zeal-basic/README.md)
 - [Zeal Music Tracker](series/zeal-music-tracker/README.md)
+- [Zeal Pascal](series/zeal-pascal/README.md)
 
 Download an individual file with **Download raw file**, or use
 [Download ZIP](https://github.com/zoul0813/zeal-tutorial-files/archive/refs/heads/main.zip) for all the course files.
