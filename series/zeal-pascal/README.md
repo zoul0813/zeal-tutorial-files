@@ -74,3 +74,7 @@ The other lesson files are byte-for-byte copies from the
 | 008 · A Map in Tiles | [graphics](book/graphics/) | — |
 | 009 · A Tune for the Beacon | [sound](book/sound/) | — |
 | 010 · Catch the Beacon | [game](book/game/) | — |
+
+## Beacon Defender
+
+Build and play the series' space shooter with the [source, art, and build instructions](shooter/).
