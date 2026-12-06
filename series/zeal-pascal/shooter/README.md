@@ -12,10 +12,27 @@ compiler's capacity.
 ## Build in Zeal Native
 
 Use the pinned Software Collection TF image and ZShell setup described in
-[the series setup](../README.md#set-up-zeal-native). Copy `SHOOTER.PAS`, `ART.INC`, and
-`VIDEO.INC` into a `shooter` folder in the emulator's HostFS directory.
-For example, the source should be at `hostfs/shooter/SHOOTER.PAS`. The
-includes open from `H:/shooter/`.
+[the series setup](../README.md#set-up-zeal-native).
+
+### Mount the HostFS root
+
+Mount the **parent directory of `shooter/`** as HostFS. For the layout below,
+launch Zeal Native with `--hostfs hostfs` or select `hostfs/` as the HostFS root.
+
+```text
+hostfs/                  H:/
+└── shooter/             H:/shooter/
+    ├── SHOOTER.PAS      H:/shooter/SHOOTER.PAS
+    ├── ART.INC          H:/shooter/ART.INC
+    └── VIDEO.INC        H:/shooter/VIDEO.INC
+```
+
+The source opens both includes by their absolute `H:/shooter/` paths. If
+`SHOOTER.PAS` appears at `H:/SHOOTER.PAS`, the mount is one level too deep.
+Mount its parent directory and check that `cat H:/shooter/ART.INC` works in
+ZShell. A failed include lookup can show compiler error 90.
+
+### Compile and run
 
 1. From ZShell, enter `zpascal` and press **Y** to open the workbench.
 2. Press **W**, enter `H:/shooter/SHOOTER.PAS`, and press **Enter**.
